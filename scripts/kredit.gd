@@ -8,7 +8,7 @@ const CREDIT_LINES := [
 	["s", ""],
 	["h2", "DIBUAT OLEH"],
 	["t", "AFRIDYA DEXA WAHNUGRAH   K3524020"],
-	["t", "ESTU SETYOADI GALIH RAMDANI   K3524050"],
+	["t", "ESTU SETYOADI GALIH RAMADANI   K3524050"],
 	["s", ""],
 	["h2", "DOSEN PENGAMPU"],
 	["t", "Febri Liantoni, S.ST., M.Kom"],

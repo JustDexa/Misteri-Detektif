@@ -6,7 +6,7 @@ Computational Thinking** (Dekomposisi, Pengenalan Pola, Abstraksi, Algoritma).
 > Catatan istilah untuk laporan: yang diukur game ini adalah *kecenderungan pilar CT*, bukan "gaya belajar"
 > (visual/auditori/kinestetik). Pakai istilah "kecenderungan Computational Thinking" atau "gaya berpikir".
 
-Afridya Dexa Wahnugrah (K3524020) · Estu Setyoadi Galih Ramdani (K3524050)
+Afridya Dexa Wahnugrah (K3524020) · Estu Setyoadi Galih Ramadani (K3524050)
 PTIK · FKIP · Universitas Sebelas Maret · 2026
 
 ---
