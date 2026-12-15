@@ -99,14 +99,30 @@ func _render_kasus() -> void:
 	UI.label(page, det, Vector2(KIRI_X, _baris(2)), UI.C_CHOC)
 	var info: Array = Game.LEVEL_INFO[Game.level_index]
 	UI.label(page, "Lokasi: " + info[0], Vector2(KIRI_X, _baris(3)), UI.C_CHOC)
-	UI.label(page, "Tujuan sekarang:", Vector2(KIRI_X, _baris(5)), UI.C_RUST)
-	var n := 6
+	UI.label(page, "Tujuan sekarang:", Vector2(KIRI_X, _baris(4)), UI.C_RUST)
+	var n := 5
 	for row in UI.wrap(objective if objective != "" else "-", HAL_W, Game.font).slice(0, 3):
 		UI.label(page, row, Vector2(KIRI_X, _baris(n)), UI.C_CHOC)
 		n += 1
-	n = 10
-	for row in UI.wrap("Tanyai orang dan periksa benda.", HAL_W, Game.font):
-		UI.label(page, row, Vector2(KIRI_X, _baris(n)), Color("8b9bb4"))
+	# daftar bukti kasus ini bisa dibuka kapan saja; hanya NAMA bukti, tanpa letak atau siapa yang tahu
+	UI.label(page, "Bukti yang dicari:", Vector2(KIRI_X, _baris(8)), UI.C_RUST)
+	n = 9
+	for id in Game.ITEM_URUTAN:
+		if Game.ITEM_LEVEL[id] != Game.level_index:
+			continue
+		var ada := Game.has_item(id)
+		var kotak := ColorRect.new()
+		kotak.color = Color("3e8948") if ada else Color("b86f50")
+		kotak.position = Vector2(KIRI_X, _baris(n) + 2)
+		kotak.size = Vector2(7, 7)
+		page.add_child(kotak)
+		if not ada:
+			var isi := ColorRect.new()
+			isi.color = Color("ead4aa")
+			isi.position = Vector2(1, 1)
+			isi.size = Vector2(5, 5)
+			kotak.add_child(isi)
+		UI.label(page, Game.ITEMS[id][0], Vector2(KIRI_X + 11, _baris(n)), Color("3e8948") if ada else UI.C_CHOC)
 		n += 1
 	UI.label(page, "KASUS KECIL", Vector2(KANAN_X, _baris(0)), UI.C_RUST)
 	for i in Game.LEVEL_INFO.size():

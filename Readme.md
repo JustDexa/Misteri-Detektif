@@ -1,4 +1,4 @@
-# Misteri Detektif Sekolah — Project Godot (v1.4)
+# Misteri Detektif Sekolah — Project Godot (v1.5)
 
 Game pembelajaran interaktif berbasis investigasi kasus untuk menganalisis **kecenderungan pola pikir
 Computational Thinking** (Dekomposisi, Pengenalan Pola, Abstraksi, Algoritma).
@@ -10,6 +10,29 @@ Afridya Dexa Wahnugrah (K3524020) · Estu Setyoadi Galih Ramdani (K3524050)
 PTIK · FKIP · Universitas Sebelas Maret · 2026
 
 ---
+
+## 0a. Yang berubah di v1.5 (tindak lanjut penilaian ahli media atas v1.4)
+
+Aturan skor dan tata letak pengukuran di keempat level **tidak berubah**. v1.5 belum dinilai ulang oleh ahli media.
+
+| Saran penilai | Perubahan |
+|---|---|
+| Minimap menutupi sapu | Peta kecil memudar saat ada pemain, NPC, atau benda yang sudah terlihat di baliknya (`level_base.gd`). |
+| Identitas pengembang di menu | Papan nama pengembang dan institusi di menu utama. |
+| Kacamata NPC kurang kontras | Bingkai kacamata Nisa, Bima, Tari, dan Arga menjadi putih di sprite, potret, dan adegan akhir. |
+| Teks Halaman Bukti kecil | Tombol **TEKS BESAR** (atau T) memperbesar tulisan 2x; isi dibagi per halaman (W/S atau tombol panah). |
+| Barang bukti TKP kecil | Ke-24 benda di tiap TKP diperbesar 1,5x secara seragam dan ditata ulang tanpa tumpang tindih; sektor tiap benda tetap. |
+| Partikel saat dialog | Partikel suasana diredupkan selama dialog tampil. |
+| Daftar bukti | Buku Catatan (tab KASUS) memuat nama bukti yang dicari di level itu, tanpa letaknya. |
+| Kunci Rapat Detektif | Kiki memberi tahu bahwa ada satu jawaban yang paling cocok; jawaban itu ditampilkan di Halaman Bukti. |
+| Opsi alasan menggiring / ambigu | "Ada hubungannya dengan ..." -> "Cocok dengan barang yang dicari"; "... menyebut tempat ini" -> "Baru saja diceritakan ...". Pilihan lain dibuat bervariasi antarlevel. |
+| Persentase & label "Poin" | Rapor: "Membandingkan 4 gayamu, bukan nilai benar/salah."; Halaman Bukti: "Muncul: x dari y kesempatan". |
+| Daftar alat disangka progres | Dialog menjelaskan bahwa kertas itu catatan milik orang lain. |
+| Poster 1 hilang setelah tamat | Barang bukti level yang sudah selesai tidak lagi dihapus saat level diulang. |
+| Bahasa | "gaada", "Es-nya", "study tour" diperbaiki; istilah sulit (sektor, vitrin, kurator) diganti. |
+| Mode uji di build final | Argumen `--autotest`, `--level`, `--screen`, `--shot` hanya berlaku dari editor/build debug; `autotest.gd` tidak ikut di-export. |
+
+Belum diterapkan: beberapa slot profil pemain. Tombol **GANTI** dan berkas CSV sudah memisahkan hasil tiap pemain.
 
 ## 0. Yang berubah di v1.4
 
@@ -24,6 +47,11 @@ PTIK · FKIP · Universitas Sebelas Maret · 2026
 | Tata letak | Potret dialog, Buku Catatan, Rapor, Pilih Level, popup nama, dan HUD TKP dirapikan (lihat bagian 9). |
 
 ## 1. Cara menjalankan
+
+**Langsung main (Windows):** unduh `Misteri Detektif Sekolah v1.5 (Windows).zip`, ekstrak, lalu buka
+`Misteri Detektif Sekolah.exe`. Berkas `.exe` dan `.pck` harus tetap berada di folder yang sama.
+
+**Membuka project di Godot:**
 
 1. Unduh **Godot 4.3 atau lebih baru** (versi *Standard*, bukan .NET) dari godotengine.org. Project ini terakhir
    disimpan dengan Godot 4.7.

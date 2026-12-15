@@ -403,4 +403,4 @@ if __name__ == '__main__':
     f.save('menu_assets/mnu_g_bg_gerbang.png')
     comp = Canvas(W, H)
     comp.paste(s, 0, 0); comp.paste(b, 0, 0); comp.paste(f, 0, 0)
-    comp.save('/tmp/claude-0/-home-claude/53b496aa-d8b7-5145-a564-51ee87c74326/scratchpad/bg_comp.png', 3)
+    comp.save('bg_comp.png', 3)

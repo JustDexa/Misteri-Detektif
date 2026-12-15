@@ -1,5 +1,5 @@
 extends Control
-## TKP (Tempat Kejadian Perkara) sudut pandang pertama — v1.4
+## TKP (Tempat Kejadian Perkara) sudut pandang pertama — v1.5
 ##
 ## Ruangan berisi 24 benda kecil yang berantakan (6 per sektor); 3 di antaranya barang bukti yang tersamar.
 ## Tombol GRID membagi layar menjadi 4 sektor (A, B, C, D). Saat GRID menyala, klik sebuah sektor untuk
@@ -25,6 +25,7 @@ const UI = preload("res://scripts/ui_kit.gd")
 const FX = preload("res://scripts/fx.gd")
 signal selesai(lengkap: bool)
 
+const BENDA_SKALA := 1.5     # SEMUA benda (bukti dan bukan bukti) diperbesar sama besar, jadi bukti tidak menonjol
 const BG_SCALE := 2          # latar 160x90 digambar 2x di tampilan penuh
 const TUNTAS_MIN := 0.5      # minimal separuh benda sektor diperiksa sebelum pindah (sektor tanpa bukti)
 const MIN_PERIKSA := 6       # minimal benda diperiksa agar bisa dinilai "memecah" (seperempat ruangan)
@@ -36,14 +37,14 @@ const PENGECOH := {
 	"kaleng": "Kaleng bekas cat.",
 	"jaring": "Jaring ikan yang sudah robek.",
 	"sarung": "Sarung tangan karet milik penjual ikan.",
-	"arsip": "Kotak arsip berisi kertas lama.",
+	"arsip": "Kotak berisi kertas-kertas lama.",
 	"bingkai": "Bingkai foto yang retak.",
 	"kain": "Kain penutup patung.",
 	"lampu": "Lampu meja yang sudah rusak.",
 	"tangga": "Tangga lipat dari besi.",
 	"karpet": "Gulungan karpet merah.",
 	"botol": "Botol plastik kosong.",
-	"kertas": "Kertas remuk berisi coretan.",
+	"kertas": "Kertas kusut penuh coretan.",
 	"tali": "Gulungan tali rafia.",
 	"lap": "Kain lap yang kotor.",
 }
@@ -112,7 +113,7 @@ func _ready() -> void:
 			path = "res://assets/items/x_%s.png" % typ
 		var tex: Texture2D = load(path)
 		var pos := Vector2(o[1], o[2])
-		var sec := _sector_of(pos + tex.get_size() / 2.0)
+		var sec := _sector_of(pos + tex.get_size() * BENDA_SKALA / 2.0)
 		total_sector[sec] += 1
 		obj_type[uid] = typ
 		obj_sector[uid] = sec
@@ -120,6 +121,9 @@ func _ready() -> void:
 			continue
 		var b := TextureButton.new()
 		b.texture_normal = tex
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_SCALE
+		b.size = tex.get_size() * BENDA_SKALA
 		b.position = pos
 		b.focus_mode = Control.FOCUS_NONE
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -165,7 +169,7 @@ func _target_text() -> String:
 func _update_counter() -> void:
 	var t := "Bukti %d / %d" % [state["found"].size(), meta["found"].size()]
 	if zoomed >= 0:
-		t = "SEKTOR %s   %d / %d" % [SEKTOR_NAMA[zoomed], state["found"].size(), meta["found"].size()]
+		t = "KOTAK %s   %d / %d" % [SEKTOR_NAMA[zoomed], state["found"].size(), meta["found"].size()]
 	var w: float = Game.font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 16.0
 	info_box.size = Vector2(w, 14)
 	# tampilan penuh: mulai x 138, satu-satunya ruas atas yang kosong di kedua TKP (tidak menutupi benda);
@@ -205,7 +209,7 @@ func _on_click(uid: String) -> void:
 		tw.parallel().tween_property(b, "modulate:a", 0.0, 0.35)
 		tw.tween_callback(b.queue_free)
 		_say("Bukti ditemukan: %s!" % Game.ITEMS[typ][0])
-		FX.sparkle(stage, b.position + b.texture_normal.get_size() / 2.0, 14)
+		FX.sparkle(stage, b.position + b.size / 2.0, 14)
 		_update_counter()
 		FX.pulse(info_box, 1.3, 0.3)
 		if state["found"].size() >= meta["found"].size():
@@ -307,15 +311,15 @@ static func nilai(klik: Array, zoom: Array, grid_dipakai: bool, total: Array, ad
 	var sektor_txt := ", ".join(jalur_txt)
 	var teks := ""
 	if grid:
-		teks = "kamu memperbesar sektor %s dengan GRID dan memeriksanya satu per satu." % ", ".join(zurut)
+		teks = "kamu memperbesar kotak %s dengan GRID dan memeriksanya satu per satu." % ", ".join(zurut)
 	elif manual:
-		teks = "kamu memeriksa sektor %s satu per satu sampai selesai." % sektor_txt
+		teks = "kamu memeriksa bagian %s satu per satu sampai selesai." % sektor_txt
 	elif not runtut:
-		teks = "kamu berpindah-pindah antarsektor (%s)." % sektor_txt
+		teks = "kamu berpindah-pindah bagian (%s)." % sektor_txt
 	elif not cukup:
 		teks = "kamu menemukan bukti setelah memeriksa %d benda saja." % semua.size()
 	else:
-		teks = "kamu pindah sektor sebelum sektor itu selesai diperiksa (%s)." % sektor_txt
+		teks = "kamu pindah sebelum satu bagian selesai diperiksa (%s)." % sektor_txt
 	return {"berhasil": grid or manual, "jalur": jalur, "teks": teks, "manual": manual, "grid": grid, "runtut": runtut,
 		"tuntas": tuntas, "cukup": cukup, "porsi_zoom": porsi, "detail": detail}
 
@@ -326,7 +330,7 @@ func _toggle_grid() -> void:
 	if grid_on:
 		state["grid_dipakai"] = true
 		_msg_atas = false
-		_say("Klik salah satu sektor untuk memperbesarnya.", 2.5)
+		_say("Klik satu kotak supaya terlihat lebih besar.", 2.5)
 	elif zoomed >= 0:
 		zoom_out()
 	Game.sfx("sfx_grid_on" if grid_on else "sfx_grid_off")

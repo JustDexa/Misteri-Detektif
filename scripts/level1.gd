@@ -14,7 +14,7 @@ func _init() -> void:
 	INSPEK = {
 		"lemari_piala": "Lemari piala sekolah. Ada piala Juara 1 Lomba Kebersihan tahun lalu!",
 		"papan_pengumuman": "Papan pengumuman: \"Lomba Kebersihan Kelas, BESOK PAGI! Siapkan alat kebersihan masing-masing.\"",
-		"etalase": "Etalase kantin. Hari ini ada nasi kuning, gorengan, dan es teh.",
+		"etalase": "Lemari kaca kantin. Hari ini ada nasi kuning, gorengan, dan es teh.",
 		"tiang_bendera": "Tiang bendera. Sang Merah Putih berkibar gagah ditiup angin.",
 		"motor": "Motor-motor guru terparkir rapi.",
 		"kucing": "Meong! Seekor kucing oranye sedang tidur nyenyak.",
@@ -32,11 +32,11 @@ func _mulai() -> void:
 		buka.append(["kiki", "Kalau lupa tujuan kita, hadap ke arahku lalu tekan E. Nanti kuingatkan!"])
 	buka.append_array([
 		["", "Gunakan tombol W A S D atau tombol panah untuk berjalan."],
-		["", "Dekati seseorang atau benda sampai muncul ikon kaca pembesar, lalu tekan E (atau Spasi) untuk berbicara dan memeriksa."],
-		["", "Tekan TAB untuk membuka Buku Catatan Detektif. Tekan ESC untuk jeda."],
+		["", "Dekati orang atau benda sampai muncul gambar kaca pembesar. Lalu tekan E untuk bicara atau memeriksa."],
+		["", "Tekan TAB untuk membuka Buku Catatan. Di sana ada tujuanmu dan daftar bukti yang dicari. Tekan ESC untuk berhenti sebentar."],
 	])
 	if partner != null and Game.TANYA_ALASAN:
-		buka.append(["kiki", "Kadang aku akan bertanya kepadamu. Pilih jawabanmu dengan W/S lalu E, atau klik saja. Jawab jujur ya. gaada jawaban yang salah!"])
+		buka.append(["kiki", "Kadang aku akan bertanya kepadamu. Pilih jawabanmu dengan W/S lalu E, atau klik saja. Jawab jujur, ya. Tidak ada jawaban yang salah!"])
 	buka.append(["", "Ayo mulai! Sapa Bu Rina, wali kelasmu."])
 	await say(buka)
 	speaker = null
@@ -141,7 +141,7 @@ func _alasan(momen: String, _info: Dictionary) -> Dictionary:
 	if momen != "L1.abstraksi":
 		return {}
 	return {"tanya": "Eh, Detektif, apa yang bikin kamu ke sini dulu?", "opsi": [
-		["info", "Ada hubungannya dengan sapu"],
-		["disebut", "Pak Joko menyebut tempat ini"],
+		["info", "Cocok dengan barang yang dicari"],
+		["disebut", "Baru saja diceritakan Pak Joko"],
 		["dekat", "Tempatnya paling dekat"],
 		["menarik", "Tempatnya kelihatan menarik"]]}

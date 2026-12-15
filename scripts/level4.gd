@@ -9,9 +9,9 @@ extends "res://scripts/level_base.gd"
 ##          Pak Satpam tidak dihitung sebagai "NPC pertama" (wajar bertanya kepada petugas).
 
 const PENGECOH := {
-	"pemandu": "Selamat datang! Rombongan saya sedang melihat koleksi. Kemoceng? Kakak nggak tahu, maaf ya.",
+	"pemandu": "Selamat datang! Rombongan saya sedang melihat-lihat. Kemoceng? Kakak nggak tahu, maaf ya.",
 	"pengunjung": "Batik di sini indah sekali. Kemoceng? Ibu nggak lihat, Nak.",
-	"anak_rombongan": "Aku lagi study tour! Tadi aku lihat fosil dinosaurus, besar sekali! Kemoceng? Nggak tahu, deh.",
+	"anak_rombongan": "Aku lagi karyawisata! Tadi aku lihat fosil dinosaurus, besar sekali! Kemoceng? Nggak tahu, deh.",
 }
 
 
@@ -22,9 +22,9 @@ func _init() -> void:
 	KARTU = "ui_g_kartu_level_4_museum.png"
 	ZONE_NAMA = {"suvenir": "Toko Suvenir", "kafe": "Kafe Museum", "pos_satpam": "Pos Satpam", "fosil": "Ruang Fosil", "batik": "Ruang Batik"}
 	INSPEK = {
-		"fosil": "Kerangka fosil dinosaurus. Besar dan mengagumkan!",
-		"vitrin_fosil": "Vitrin berisi batu-batuan purba. Kacanya sedikit berdebu.",
-		"batik": "Koleksi kain batik dari berbagai daerah di Indonesia.",
+		"fosil": "Kerangka fosil dinosaurus. Besar sekali!",
+		"vitrin_fosil": "Lemari kaca berisi batu dari zaman purba. Kacanya sedikit berdebu.",
+		"batik": "Kumpulan kain batik dari berbagai daerah di Indonesia.",
 		"rak_suvenir": "Rak suvenir: gantungan kunci, pin, dan miniatur fosil.",
 		"meja_kafe": "Meja kafe museum. Wangi roti bakar tercium.",
 		"pos_satpam_meja": "Meja pos satpam. Ada layar kamera pengawas.",
@@ -32,7 +32,7 @@ func _init() -> void:
 
 
 func _mulai() -> void:
-	await say([["", "Museum Kota, siang hari. Pak Hadi, kurator museum, sudah menunggumu di lobi."]])
+	await say([["", "Museum Kota, siang hari. Pak Hadi, kepala museum, sudah menunggumu di lobi."]])
 	set_objective("Temui Pak Hadi di lobi museum")
 
 
@@ -57,8 +57,8 @@ func _on_interact(id: String, _kind: String) -> void:
 		"pak_hadi":
 			if not mulai:
 				await say([
-					["pak_hadi", "Selamat datang, Detektif. Saya Pak Hadi, kurator museum ini."],
-					["pak_hadi", "Kemoceng untuk membersihkan vitrin hilang! Sore ini rombongan sekolah akan datang."],
+					["pak_hadi", "Selamat datang, Detektif. Saya Pak Hadi, kepala museum ini."],
+					["pak_hadi", "Kemoceng untuk membersihkan lemari kaca hilang! Sore ini rombongan sekolah akan datang."],
 					["pak_hadi", "Silakan tanya pengunjung dan petugas di sini. Saya yakin ada yang tahu."],
 				])
 				flags["mulai"] = true
@@ -133,7 +133,7 @@ func _masuk_tkp() -> void:
 	if not Game.grid_tutorial_seen:
 		Game.grid_tutorial_seen = true
 		await say([
-			["", "Klik benda untuk memeriksanya. Tombol GRID membagi layar menjadi 4 sektor: A, B, C, dan D. Saat GRID menyala, klik sebuah sektor untuk memperbesarnya."],
+			["", "Klik benda untuk memeriksanya. Tombol GRID membagi ruangan menjadi 4 kotak: A, B, C, dan D. Kalau GRID menyala, klik satu kotak supaya terlihat lebih besar."],
 			["", "Tombol GRID boleh dipakai, boleh juga tidak. Cari dengan caramu sendiri!"],
 		])
 	var lengkap: bool = await buka_tkp("gudang_museum")
@@ -165,12 +165,12 @@ func _alasan(momen: String, info: Dictionary) -> Dictionary:
 				["luang", "Dia kelihatan tidak sibuk"]]}
 		"L4.abstraksi":
 			return {"tanya": "Eh, Detektif, apa yang bikin kamu ke sini dulu?", "opsi": [
-				["info", "Ada hubungannya dengan kemoceng"],
-				["disebut", "Kak Arga menyebut tempat ini"],
-				["dekat", "Tempatnya paling dekat"],
-				["menarik", "Tempatnya kelihatan menarik"]]}
+				["info", "Cocok dengan barang yang dicari"],
+				["disebut", "Baru saja diceritakan Kak Arga"],
+				["dekat", "Letaknya tidak jauh dari sini"],
+				["menarik", "Tempatnya kelihatan seru"]]}
 		"L4.algoritma":
-			var opsi := [["instruksi", "Pak Satpam bilang begitu"], ["dekat", "Tempatnya lebih dekat"], ["menarik", "Tempatnya kelihatan menarik"]]
+			var opsi := [["instruksi", "Pak Satpam bilang begitu"], ["dekat", "Biar lebih cepat sampai"], ["menarik", "Aku penasaran dengan tempat ini"]]
 			if Game.GODAAN_PARTNER:
 				opsi.append(["ajakan", "Kiki yang mengajak"])
 			else:

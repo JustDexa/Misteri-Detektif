@@ -40,7 +40,13 @@ func _ready() -> void:
 	var b_opsi := UI.button(self, "opsi", Vector2(70, 142), _on_opsi)
 	var b_kredit := UI.button(self, "kredit", Vector2(132, 142), _on_kredit)
 	var b_keluar := UI.button(self, "keluar", Vector2(194, 142), _on_keluar)
-	UI.label(self, "v1.4", Vector2(262, 168), Color(1, 1, 1, 0.6), 54, HORIZONTAL_ALIGNMENT_RIGHT)
+	# identitas pengembang
+	var idn := UI.nine(self, UI.UI + "banner.png", 4, Vector2(45, 72), Vector2(230, 34))
+	UI.label(idn, "Karya Afridya Dexa W. & Estu Setyoadi G. R.", Vector2(0, 9), Color.WHITE, 230, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.label(idn, "PTIK FKIP Universitas Sebelas Maret", Vector2(0, 20), Color("fee761"), 230, HORIZONTAL_ALIGNMENT_CENTER)
+	move_child(idn, logo.get_index())   # di belakang logo, menutup papan nama gedung secara utuh
+	FX.pop_in(idn, 0.9)
+	UI.label(self, "v1.5", Vector2(262, 168), Color(1, 1, 1, 0.6), 54, HORIZONTAL_ALIGNMENT_RIGHT)
 	# papan nama pemain + tombol ganti
 	name_plate = UI.nine(self, UI.UI + "banner.png", 4, Vector2(0, NAMA_Y), Vector2(80, 15))
 	name_lbl = UI.label(name_plate, "", Vector2(6, 3), Color.WHITE)
@@ -63,9 +69,10 @@ func _ready() -> void:
 	leaves.position = Vector2(160, 70)
 	leaves.z_index = 0   # daun tidak melayang di atas popup nama / panel opsi
 	Game.play_bgm("bgm_menu")
-	if Game.player_name == "" or "--popup" in OS.get_cmdline_user_args():
+	var uji: PackedStringArray = OS.get_cmdline_user_args() if Game.mode_uji() else PackedStringArray()
+	if Game.player_name == "" or "--popup" in uji:
 		_buka_popup_nama(true)
-	if "--opsi" in OS.get_cmdline_user_args():
+	if "--opsi" in uji:
 		_on_opsi()
 
 

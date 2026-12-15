@@ -202,9 +202,9 @@ def npc_sprite(p, frame=0):
     blink = frame == 1
     if 'kacamata' in acc:
         for ex in (4, 9):
-            cv.border(ex, ey - 1, 3, 3, P['black'])
-            cv.px(ex + 1, ey, P['cyan'] if not blink else P['black'])
-        cv.hline(7, 8, ey, P['black'])
+            cv.border(ex, ey - 1, 3, 3, P['white'])   # v1.5: bingkai putih supaya kontras dengan rambut & kulit
+            cv.px(ex + 1, ey, P['cyan'] if not blink else P['blue'])
+        cv.hline(7, 8, ey, P['white'])
     else:
         for ex in (5, 10):
             if blink:
@@ -459,10 +459,10 @@ def portrait(p, expr='normal', player=False):
             cv.rect(ex, ey, 3, 4, P['black']); cv.px(ex, ey, P['white']); cv.px(ex + 2, ey + 3, P['navy_l'])
     if 'kacamata' in acc:
         for ex in (14, 26):
-            cv.border(ex, ey - 2, 8, 7, P['black'])
+            cv.border(ex, ey - 2, 8, 7, P['white'])
             cv.px(ex + 1, ey - 1, P['white']); cv.px(ex + 2, ey - 1, P['cyan'])
-        cv.hline(22, 25, ey, P['black'])
-        cv.hline(11, 13, ey - 1, P['black']); cv.hline(34, 36, ey - 1, P['black'])
+        cv.hline(22, 25, ey, P['white'])
+        cv.hline(11, 13, ey - 1, P['white']); cv.hline(34, 36, ey - 1, P['white'])
     # nose / mouth / blush
     cv.px(24, ey + 5, P[S(skin)]); cv.px(25, ey + 6, P[S(skin)])
     if kid or player:

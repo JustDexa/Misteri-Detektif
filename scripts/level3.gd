@@ -74,7 +74,7 @@ func _on_interact(id: String, _kind: String) -> void:
 				await say([["tari", "Kios ikan ada di pojok kanan atas pasar."]])
 		"kios_ikan_pintu":
 			if not flags.get("tari", false):
-				await say([["", "Kios ikan. Pintunya setengah terbuka. Kamu belum punya alasan untuk masuk."]])
+				await say([["", "Kios ikan. Pintunya setengah terbuka. Kamu belum perlu masuk ke sini."]])
 				return
 			await _masuk_tkp()
 		_:
@@ -85,8 +85,8 @@ func _masuk_tkp() -> void:
 	if not Game.grid_tutorial_seen:
 		Game.grid_tutorial_seen = true
 		await say([
-			["", "Kamu akan memeriksa tempat kejadian dari dekat. Tempatnya berantakan, banyak benda kecil. Klik benda untuk memeriksanya."],
-			["", "Di pojok kanan atas ada tombol GRID. Tombol itu membagi layar menjadi 4 sektor: A, B, C, dan D. Saat GRID menyala, klik sebuah sektor untuk memperbesarnya."],
+			["", "Di dalam kios berantakan sekali! Klik sebuah benda untuk memeriksanya."],
+			["", "Di pojok kanan atas ada tombol GRID. Tombol itu membagi ruangan menjadi 4 kotak: A, B, C, dan D. Kalau GRID menyala, klik satu kotak supaya terlihat lebih besar."],
 			["", "Tombol GRID boleh dipakai, boleh juga tidak. Cari dengan caramu sendiri!"],
 		])
 	var lengkap: bool = await buka_tkp("kios_ikan")
@@ -94,7 +94,7 @@ func _masuk_tkp() -> void:
 		flags["ember"] = true
 		await say([
 			["pemain:senang", "Ember biru Bu Sri ketemu!"],
-			["", "Ada juga sobekan poster ketiga dan struk pembelian 20 kantong sampah."],
+			["", "Ada juga sobekan poster ketiga dan struk belanja 20 kantong sampah."],
 			["pemain", "Sapu, selang, ember, kantong sampah... Sepertinya ada yang sedang menyiapkan sesuatu."],
 		])
 		await selesai_level()

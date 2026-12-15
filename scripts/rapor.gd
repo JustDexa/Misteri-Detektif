@@ -5,7 +5,8 @@ extends Control
 ## Tata letak (320x180). Latar rapor_bg.png: bingkai x 8..311, judul y 7..28, garis tengah x 150.
 ##   Kolom kiri  (x 12..146): nama, diagram lingkaran, keterangan, tombol.
 ##   Kolom kanan (x 156..306): lencana + gaya, deskripsi (maks. 4 baris), 4 batang persentase.
-## Tombol LIHAT BUKTI (atau TAB) membuka halaman Bukti: per pilar, apa yang dilakukan pemain dan poin yang didapat.
+## Tombol LIHAT BUKTI (atau TAB) membuka halaman Bukti: per pilar, apa yang dilakukan pemain dan apakah cara
+## berpikir itu muncul. Tulisannya bisa diperbesar (tombol TEKS BESAR atau T); W/S pindah halaman.
 
 const UI = preload("res://scripts/ui_kit.gd")
 const FX = preload("res://scripts/fx.gd")
@@ -30,8 +31,8 @@ const KIRI_X := 12.0
 const KIRI_W := 134.0
 const KANAN_X := 156.0
 const KANAN_W := 150.0
-const PIE_C := Vector2(79, 80)
-const PIE_R := 34.0
+const PIE_C := Vector2(79, 74)
+const PIE_R := 28.0
 const BAR_W := 28.0
 
 
@@ -60,8 +61,10 @@ func _ready() -> void:
 	add_child(chart)
 	if not args.get("lihat", false) and Game.simpan_hasil() != "":
 		UI.label(self, "Tersimpan", Vector2(250, 13), Color("ead4aa"), 56, HORIZONTAL_ALIGNMENT_RIGHT)
-	_tombol_teks(self, "LIHAT BUKTI", Vector2(KIRI_X + 17, 118), 100, _buka_bukti)
-	UI.label(self, "*Bukan nilai benar/salah.", Vector2(KIRI_X, 135), Color("8b9bb4"), KIRI_W, HORIZONTAL_ALIGNMENT_CENTER)
+	_tombol_teks(self, "LIHAT BUKTI", Vector2(KIRI_X + 17, 108), 100, _buka_bukti)
+	# persentase bersifat relatif (ipsatif): membandingkan empat gaya pada pemain yang sama
+	UI.label(self, "Membandingkan 4 gayamu,", Vector2(KIRI_X, 125), UI.C_CHOC, KIRI_W, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.label(self, "bukan nilai benar/salah.", Vector2(KIRI_X, 135), UI.C_CHOC, KIRI_W, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.button(self, "main_lagi", Vector2(13, 147), _main_lagi)
 	UI.button(self, "menu", Vector2(89, 147), _menu)
 	# ---- kolom kanan: lencana + gaya
@@ -186,7 +189,7 @@ func _buka_bukti() -> void:
 	tab_ikon = {}
 	for i in Game.PILAR.size():
 		var p: String = Game.PILAR[i]
-		var ic := UI.rect(halaman_bukti, "res://assets/rapor/ikon_%s.png" % p, Vector2(212 + i * 24, 33))
+		var ic := UI.rect(halaman_bukti, "res://assets/rapor/ikon_%s.png" % p, Vector2(225 + i * 21, 33))
 		ic.mouse_filter = Control.MOUSE_FILTER_STOP
 		ic.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		ic.pivot_offset = Vector2(10, 10)
@@ -211,73 +214,157 @@ func _tutup_bukti() -> void:
 		Game.sfx("sfx_buku")
 
 
-func _pilih_pilar(p: String, awal := false) -> void:
+func _pilih_pilar(p: String, awal := false, hal := 0) -> void:
 	pilar_bukti = p
 	if not awal:
 		Game.sfx("sfx_klik")
 	for q in tab_ikon:
 		tab_ikon[q].modulate = Color(1, 1, 1) if q == p else Color(1, 1, 1, 0.4)
-		tab_ikon[q].scale = Vector2(1.15, 1.15) if q == p else Vector2.ONE
+		tab_ikon[q].scale = Vector2(1.1, 1.1) if q == p else Vector2.ONE
 	var isi: Control = halaman_bukti.get_node("Isi")
 	for c in isi.get_children():
 		c.queue_free()
-	UI.label(isi, Game.PILAR_NAMA[p], Vector2(84, 32), Game.PILAR_WARNA[p].darkened(0.15))
-	UI.label(isi, "Poin: %s dari %s" % [_angka(Game.poin[p]), _angka(Game.bobot[p])], Vector2(84, 43), UI.C_CHOC)
-	UI.label(isi, DILIHAT[p], Vector2(14, 56), Color("8b9bb4"), 292)
+	UI.label(isi, Game.PILAR_NAMA[p], Vector2(81, 32), Game.PILAR_WARNA[p].darkened(0.15))
+	var muncul := 0
+	var kesempatan := 0
+	for r in Game.riwayat:
+		if r["pilar"] == p:
+			kesempatan += 1
+			if r["berhasil"]:
+				muncul += 1
+	UI.label(isi, "Muncul: %d dari %d kesempatan" % [muncul, kesempatan], Vector2(81, 43), UI.C_CHOC)
+	var besar := Game.teks_besar
+	if not besar:
+		UI.label(isi, DILIHAT[p], Vector2(14, 56), UI.C_CHOC, 292)
 	var garis := ColorRect.new()
 	garis.color = Color("e4a672")
-	garis.position = Vector2(14, 68)
+	garis.position = Vector2(14, 56 if besar else 68)
 	garis.size = Vector2(292, 1)
 	isi.add_child(garis)
-	var y := 72.0
-	var ada := false
-	for r in Game.riwayat:
-		if r["pilar"] != p:
-			continue
-		if ada:   # garis tipis pemisah antarbukti
+	# ---- susun bukti menjadi halaman-halaman
+	halaman = _susun_halaman(p, besar)
+	hal_ke = clampi(hal, 0, halaman.size() - 1)
+	var y := 58.0 if besar else 71.0
+	var pertama := true
+	for blok in halaman[hal_ke]:
+		if not pertama:   # garis tipis pemisah antarbukti
 			var g := ColorRect.new()
 			g.color = Color("e4a672", 0.6)
-			g.position = Vector2(44, y + 1)
-			g.size = Vector2(262, 1)
+			g.position = Vector2(TEKS_X, y + 1)
+			g.size = Vector2(TEKS_W, 1)
 			isi.add_child(g)
 			y += 4.0
-		ada = true
-		y = _baris_bukti(isi, r, y)
-	if not ada:
-		UI.label(isi, "Belum ada bukti untuk pilar ini.", Vector2(14, y), UI.C_CHOC)
+		pertama = false
+		y = _gambar_blok(isi, blok, y, besar)
+	# ---- baris bawah: ukuran teks & pindah halaman
+	_tombol_teks(isi, "TEKS KECIL" if besar else "TEKS BESAR", Vector2(14, 154), 74, _ganti_ukuran)
+	if halaman.size() > 1:
+		_tombol_teks(isi, "<", Vector2(212, 154), 20, _pindah_halaman.bind(-1))
+		UI.label(isi, "%d / %d" % [hal_ke + 1, halaman.size()], Vector2(234, 158), UI.C_CHOC, 48, HORIZONTAL_ALIGNMENT_CENTER)
+		_tombol_teks(isi, ">", Vector2(284, 154), 20, _pindah_halaman.bind(1))
 	isi.modulate.a = 0.0
 	create_tween().tween_property(isi, "modulate:a", 1.0, 0.15)
 
 
-## Satu bukti. Kolom kiri: tanda level dan poin di bawahnya. Kolom kanan: kalimat, lalu alasan pemain bila ada.
-## Mengembalikan y berikutnya.
-func _baris_bukti(isi: Control, r: Dictionary, y: float) -> float:
-	const TEKS_X := 44.0
-	const TEKS_W := 262.0
-	var y0 := y
+const TEKS_X := 57.0
+const TEKS_W := 250.0
+const BAWAH := 153.0       # batas bawah isi (di bawahnya baris tombol)
+const BARIS_BESAR := 5     # jumlah baris per halaman saat tulisan diperbesar 2x
+var halaman := []          # tiap halaman = daftar blok {"kiri": [[teks, warna], ...], "baris": [[teks, warna], ...]}
+var hal_ke := 0
+
+
+func _ganti_ukuran() -> void:
+	Game.teks_besar = not Game.teks_besar
+	Game.save_settings()
+	_pilih_pilar(pilar_bukti, true)
+
+
+func _pindah_halaman(arah: int) -> void:
+	if halaman.size() > 1:
+		_pilih_pilar(pilar_bukti, false, wrapi(hal_ke + arah, 0, halaman.size()))
+
+
+## Bagi semua bukti sebuah pilar ke dalam halaman, supaya tidak ada tulisan yang terpotong.
+func _susun_halaman(p: String, besar: bool) -> Array:
+	var blok := []
+	for r in Game.riwayat:
+		if r["pilar"] == p:
+			blok.append(_blok_bukti(r, 146.0 if besar else TEKS_W))
+	if blok.is_empty():
+		blok.append({"kiri": [], "baris": [["Belum ada bukti.", UI.C_CHOC]]})
+	var out := []
+	if besar:
+		# satu bukti per halaman; bukti yang panjang dilanjutkan di halaman berikutnya
+		for b in blok:
+			var judul := []
+			var teks_judul := " - ".join(b["kiri"].map(func(k): return k[0]))
+			if teks_judul != "":
+				judul = [[teks_judul, b["kiri"].back()[1]]]
+			var i := 0
+			while i < b["baris"].size():
+				var potong: Array = b["baris"].slice(i, i + BARIS_BESAR - judul.size())
+				out.append([{"kiri": [], "baris": judul + potong}])
+				i += potong.size()
+		return out
+	var isi_hal := []
+	var y := 71.0
+	for b in blok:
+		var t := _tinggi_blok(b)
+		if not isi_hal.is_empty() and y + 4.0 + t > BAWAH:
+			out.append(isi_hal)
+			isi_hal = []
+			y = 71.0
+		if not isi_hal.is_empty():
+			y += 4.0
+		isi_hal.append(b)
+		y += t
+	out.append(isi_hal)
+	return out
+
+
+func _tinggi_blok(b: Dictionary) -> float:
+	return maxf(b["kiri"].size(), b["baris"].size()) * 10.0
+
+
+## Satu bukti. Kiri: tanda level dan "Muncul"/"Belum". Kanan: kalimat, lalu alasan pemain atau jawaban acuan.
+func _blok_bukti(r: Dictionary, lebar: float) -> Dictionary:
 	var rapat: bool = r.get("jenis", "perilaku") == "rapat"
-	UI.label(isi, "Akhir" if rapat else "Lv %d" % int(r["level"]), Vector2(14, y), Color("8b9bb4"))
-	var nilai: float = Game.nilai_catatan(r) * Game.bobot_catatan(r)
-	# hijau = nilai penuh untuk bukti itu (perilaku 1, rapat 0.5); oranye = sebagian; abu-abu = 0
-	var penuh: bool = nilai >= Game.bobot_catatan(r) - 0.001
-	var warna := Color("3e8948") if penuh else (Color("be4a2f") if nilai > 0.0 else Color("8b9bb4"))
-	UI.label(isi, "+" + _angka(nilai), Vector2(14, y + 10), warna)
+	var kiri := [["Akhir" if rapat else "Level %d" % int(r["level"]), Color("5a6988")],
+		["Muncul", Color("265c42")] if r["berhasil"] else ["Belum", Color("be4a2f")]]
+	var baris := []
 	var kalimat: String = r.get("teks", "")
 	if kalimat == "":
 		kalimat = _teks_lama(r)   # catatan dari versi lama (belum punya kalimat siswa)
-	kalimat = kalimat.replace("_", " ")
-	for row in UI.wrap(kalimat, TEKS_W, Game.font).slice(0, 3):
-		UI.label(isi, row, Vector2(TEKS_X, y), UI.C_CHOC)
-		y += 10
-	var alasan: String = r.get("alasan_teks", "")
-	if alasan != "":
-		var catatan := "Alasanmu: " + alasan
+	for row in UI.wrap(kalimat.replace("_", " "), lebar, Game.font):
+		baris.append([row, UI.C_CHOC])
+	var catatan := ""
+	if r.get("alasan_teks", "") != "":
+		catatan = "Alasanmu: " + str(r["alasan_teks"])
 		if Game.ALASAN_UBAH_SKOR and r["berhasil"] and not r.get("alasan", "") in Game.ALASAN_MENGUATKAN:
 			catatan += " (dihitung separuh)"
-		for row in UI.wrap(catatan, TEKS_W, Game.font).slice(0, 2):
-			UI.label(isi, row, Vector2(TEKS_X, y), Color("8b9bb4"))
-			y += 10
-	return maxf(y, y0 + 20.0)
+	elif rapat and r.get("info", {}).get("acuan", "") != "":
+		# Rapat Detektif punya satu jawaban acuan: ditampilkan terbuka, apa pun jawaban pemain
+		catatan = "Paling cocok dengan cerita: \"%s\"." % r["info"]["acuan"]
+	if catatan != "":
+		for row in UI.wrap(catatan, lebar, Game.font):
+			baris.append([row, Color("5a6988")])
+	return {"kiri": kiri, "baris": baris}
+
+
+func _gambar_blok(isi: Control, b: Dictionary, y: float, besar: bool) -> float:
+	if besar:
+		for brs in b["baris"]:
+			var lb := UI.label(isi, brs[0], Vector2(14, y), brs[1])
+			lb.scale = Vector2(2, 2)
+			y += 19.0
+		return y
+	var x := TEKS_X if not b["kiri"].is_empty() else 14.0
+	for i in b["kiri"].size():
+		UI.label(isi, b["kiri"][i][0], Vector2(14, y + i * 10.0), b["kiri"][i][1])
+	for i in b["baris"].size():
+		UI.label(isi, b["baris"][i][0], Vector2(x, y + i * 10.0), b["baris"][i][1])
+	return y + _tinggi_blok(b)
 
 
 ## Kalimat siswa untuk catatan yang dibuat sebelum v1.4 (hanya punya rincian teknis).
@@ -306,18 +393,11 @@ func _teks_lama(r: Dictionary) -> String:
 		var tempat := "Kios ikan" if "kios" in d else "Gudang museum"
 		var jalur: String = r.get("info", {}).get("jalur", "")
 		if jalur == "grid" or (jalur == "" and "grid dipakai" in d and r.get("berhasil", false)):
-			return tempat + ": kamu memeriksa sektor satu per satu dengan GRID."
+			return tempat + ": kamu memeriksa bagian satu per satu dengan GRID."
 		if r.get("berhasil", false):
-			return tempat + ": kamu memeriksa sektor satu per satu sampai selesai."
+			return tempat + ": kamu memeriksa bagian satu per satu sampai selesai."
 		return tempat + ": kamu mencari bukti di ruangan."
 	return "Kamu menyelesaikan kasus di Level %d." % int(r.get("level", 0))
-
-
-## 2.0 -> "2", 2.5 -> "2,5"
-func _angka(v: float) -> String:
-	if is_equal_approx(v, roundf(v)):
-		return str(int(roundf(v)))
-	return ("%.1f" % v).replace(".", ",")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -330,6 +410,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif halaman_bukti and event.is_action_pressed("jeda"):
 		get_viewport().set_input_as_handled()
 		_tutup_bukti()
+	elif halaman_bukti and (event.is_action_pressed("gerak_atas") or event.is_action_pressed("gerak_bawah")):
+		get_viewport().set_input_as_handled()
+		_pindah_halaman(1 if event.is_action_pressed("gerak_bawah") else -1)
+	elif halaman_bukti and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
+		get_viewport().set_input_as_handled()
+		_ganti_ukuran()
 	elif halaman_bukti and (event.is_action_pressed("gerak_kiri") or event.is_action_pressed("gerak_kanan")):
 		get_viewport().set_input_as_handled()
 		var i := Game.PILAR.find(pilar_bukti) + (1 if event.is_action_pressed("gerak_kanan") else -1)

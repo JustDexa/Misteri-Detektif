@@ -549,7 +549,7 @@ def level4():
 
 if __name__ == '__main__':
     import os
-    SP = '/tmp/claude-0/-home-claude/53b496aa-d8b7-5145-a564-51ee87c74326/scratchpad/'
+    SP = './'
     os.makedirs('build/maps', exist_ok=True)
     for f in (level1, level2, level3, level4):
         mp = f(); mp.save('build/maps')

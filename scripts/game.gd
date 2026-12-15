@@ -68,13 +68,13 @@ const ITEMS := {
 	"jejak": ["Jejak Sepatu", "Jejak sepatu berlumpur menuju gudang. Ukurannya kecil, seperti sepatu anak-anak."],
 	"poster1": ["Sobekan Poster 1", "Potongan kiri atas sebuah poster berwarna hijau."],
 	"selang": ["Selang Penyiram", "Selang hijau milik petugas Taman Kota. Ditemukan di belakang gazebo."],
-	"daftar": ["Daftar Alat", "Sapu: sudah. Selang: sudah. Ember: belum. Kemoceng: belum. Daftar milik siapa ini?"],
+	"daftar": ["Daftar Alat", "Kertas milik orang lain yang kamu temukan. Isinya: sapu sudah, selang sudah, ember belum, kemoceng belum."],
 	"poster2": ["Sobekan Poster 2", "Potongan kanan atas poster. Warnanya sama dengan sobekan pertama."],
 	"ember": ["Ember Biru", "Ember jualan Bu Sri. Ditemukan di kios ikan yang berantakan."],
 	"struk": ["Struk Belanja", "Struk pembelian 20 kantong sampah besar. Untuk apa kantong sebanyak itu?"],
 	"poster3": ["Sobekan Poster 3", "Potongan kiri bawah poster. Ada gambar alat-alat kebersihan."],
 	"kemoceng": ["Kemoceng", "Kemoceng bulu milik Museum Kota. Ditemukan di gudang museum."],
-	"catatan": ["Catatan Rencana", "Catatan: 'Minggu pagi, kumpul di taman. Bawa sapu, selang, ember, kemoceng!'"],
+	"catatan": ["Catatan Rencana", "Kertas milik orang lain: 'Minggu pagi, kumpul di taman. Bawa sapu, selang, ember, kemoceng!'"],
 	"poster4": ["Sobekan Poster 4", "Potongan kanan bawah poster. Sekarang posternya bisa disusun utuh!"],
 }
 const ITEM_URUTAN := ["sapu", "jejak", "poster1", "selang", "daftar", "poster2", "ember", "struk", "poster3", "kemoceng", "catatan", "poster4"]
@@ -120,6 +120,7 @@ var _sfx_cache := {}
 var bgm_name := ""
 var vol_music := 0.7
 var vol_sfx := 0.9
+var teks_besar := false   # ukuran tulisan di halaman Bukti (diingat antar-sesi)
 var autotest := false
 var hold_dialog := false
 var hold_tanya := false   # uji otomatis: tahan daftar pilihan di layar (untuk tangkapan layar)
@@ -159,8 +160,16 @@ func _ready() -> void:
 	fl.add_child(fader)
 
 
+## Argumen uji (--autotest, --level, --screen, --shot, ...) hanya berlaku dari editor / build debug.
+func mode_uji() -> bool:
+	return OS.has_feature("editor") or OS.is_debug_build()
+
+
 func boot(root: Node) -> void:
 	container = root
+	if not mode_uji():   # build rilis: tidak ada jalan pintas / uji otomatis
+		_swap("res://scripts/splash.gd")
+		return
 	var args := OS.get_cmdline_user_args()
 	autotest = "--autotest" in args
 	if autotest:
@@ -277,11 +286,14 @@ func mulai_level(i: int) -> void:
 		if int(r["level"]) != i + 1:
 			baru.append(r)
 	riwayat = baru
-	var inv := []
-	for it in inventory:
-		if ITEM_LEVEL.get(it, -1) != i:
-			inv.append(it)
-	inventory = inv
+	# Level yang SUDAH selesai: barang buktinya tetap tersimpan saat diulang, supaya isi Buku Catatan selalu
+	# cocok dengan poster utuh di adegan akhir. Hanya level yang belum selesai yang dikosongkan.
+	if not i in level_done:
+		var inv := []
+		for it in inventory:
+			if ITEM_LEVEL.get(it, -1) != i:
+				inv.append(it)
+		inventory = inv
 	for t in TKP_LEVEL:
 		if TKP_LEVEL[t] == i:
 			tkp_state.erase(t)
@@ -365,6 +377,7 @@ func _load_settings() -> void:
 	if cf.load(SETTING_PATH) == OK:
 		vol_music = cf.get_value("audio", "musik", vol_music)
 		vol_sfx = cf.get_value("audio", "sfx", vol_sfx)
+		teks_besar = cf.get_value("tampilan", "teks_besar", teks_besar)
 		set_volumes()
 
 
@@ -372,6 +385,7 @@ func save_settings() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("audio", "musik", vol_music)
 	cf.set_value("audio", "sfx", vol_sfx)
+	cf.set_value("tampilan", "teks_besar", teks_besar)
 	cf.save(SETTING_PATH)
 
 
@@ -419,7 +433,8 @@ func catat(pilar: String, berhasil: bool, detail := "", info := {}, teks := "") 
 
 
 ## Catat satu jawaban Rapat Detektif (pertanyaan singkat di akhir cerita, bobot BOBOT_RAPAT).
-func catat_rapat(pilar: String, benar: bool, detail := "", teks := "") -> void:
+## acuan = jawaban yang paling sesuai dengan cerita; ditampilkan terbuka di halaman Bukti pada Rapor.
+func catat_rapat(pilar: String, benar: bool, detail := "", teks := "", acuan := "") -> void:
 	_tambah_catatan({
 		"level": LEVEL_RAPAT,
 		"pilar": pilar,
@@ -429,7 +444,7 @@ func catat_rapat(pilar: String, benar: bool, detail := "", teks := "") -> void:
 		"jenis": "rapat",
 		"momen": "R." + pilar,
 		"alasan": "",
-		"info": {},
+		"info": {"acuan": acuan},
 		"teks": teks,
 		"percobaan": int(percobaan[LEVELS.size() - 1]),
 	})

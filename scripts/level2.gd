@@ -41,7 +41,7 @@ func _on_interact(id: String, _kind: String) -> void:
 				await say([["pak_harun", "Bu Wati penjual es ada di dekat gerbang. Coba tanya dia, ya."]])
 		"bu_wati":
 			if not mulai:
-				await say([["bu_wati", "Es-nya segar, Dik! Eh, kamu dicari Pak Harun, tuh."]])
+				await say([["bu_wati", "Esnya segar, Dik! Eh, kamu dicari Pak Harun, tuh."]])
 			elif not rute:
 				# ---- INSTRUKSI ALGORITMA
 				await say([
@@ -84,7 +84,7 @@ func _on_interact(id: String, _kind: String) -> void:
 				await say([["bima", "Selangnya di belakang gazebo, dekat pagar."]])
 		"item_daftar":
 			ambil("item_daftar")
-			await say([["", "Selembar daftar alat: \"Sapu - sudah. Selang - sudah. Ember - belum. Kemoceng - belum.\" Milik siapa ini?"]])
+			await say([["", "Kamu menemukan selembar kertas. Ini catatan milik orang lain, bukan catatanmu."], ["", "Tulisannya: \"Sapu: sudah. Selang: sudah. Ember: belum. Kemoceng: belum.\" Siapa yang menulisnya, ya?"]])
 		"item_poster2":
 			ambil("item_poster2")
 			await say([["", "Sobekan poster lagi! Warnanya sama dengan sobekan dari sekolah."]])
@@ -106,7 +106,7 @@ func _on_interact(id: String, _kind: String) -> void:
 func _alasan(momen: String, _info: Dictionary) -> Dictionary:
 	if momen != "L2.algoritma":
 		return {}
-	var opsi := [["instruksi", "Bu Wati bilang begitu"], ["dekat", "Tempatnya lebih dekat"], ["menarik", "Tempatnya kelihatan menarik"]]
+	var opsi := [["instruksi", "Bu Wati bilang begitu"], ["dekat", "Jalannya lebih dekat"], ["menarik", "Aku ingin melihat-lihat dulu"]]
 	if Game.GODAAN_PARTNER:
 		opsi.append(["ajakan", "Kiki yang mengajak"])
 	else:

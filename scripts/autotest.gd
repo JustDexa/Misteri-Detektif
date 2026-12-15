@@ -221,6 +221,11 @@ func _run() -> void:
 		await _idle(lv)
 	await zone(lv, "gudang")
 	await talk(lv, "item_jejak")
+	if ideal:
+		await get_tree().create_timer(0.5).timeout
+		if not lv._minimap_menutupi() or lv.mini_box.modulate.a > 0.2:
+			gagal.append("peta kecil masih menutupi sapu di dekat gudang")
+		await snap("03c_sapu_peta_kecil")
 	await last(lv, "item_sapu")
 	# ---------------- LEVEL 2
 	lv = await _level(1)
@@ -318,6 +323,23 @@ func _run() -> void:
 		rp._pilih_pilar(p)
 		await get_tree().create_timer(0.3).timeout
 		await snap("12_bukti_%s_%s" % [skenario, p])
+		for besar in [true, false]:
+			Game.teks_besar = besar
+			rp._pilih_pilar(p, true)
+			for h in rp.halaman.size():
+				rp._pilih_pilar(p, true, h)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				for c in rp.halaman_bukti.get_node("Isi").get_children():
+					if c is Label and not c.is_queued_for_deletion():
+						var kanan: float = c.position.x + Game.font.get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x * c.scale.x
+						if kanan > 310.0 or c.position.y + 9.0 * c.scale.y > 172.0:
+							gagal.append("tulisan halaman Bukti keluar batas: " + c.text)
+			if besar and shots != "":
+				rp._pilih_pilar(p, true)
+				await get_tree().create_timer(0.3).timeout
+				await snap("13_bukti_besar_%s" % p)
+		await get_tree().create_timer(0.2).timeout
 	for r in Game.riwayat:
 		if str(r.get("teks", "")) == "":
 			gagal.append("catatan tanpa kalimat bukti: %s" % r.get("momen", "?"))
@@ -338,6 +360,8 @@ func _run() -> void:
 		print("--- Ulang Level 1 (cara ideal)")
 		Game.mulai_level(0)
 		var l1 = await _level(0)
+		if not Game.has_item("poster1") or Game.inventory.size() < 4:
+			gagal.append("bukti level yang sudah selesai hilang saat diulang (poster1)")
 		await talk(l1, "bu_rina")
 		await talk(l1, "nisa")
 		await talk(l1, "pak_joko")

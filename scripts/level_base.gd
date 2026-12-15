@@ -9,6 +9,7 @@ extends Node2D
 const UI = preload("res://scripts/ui_kit.gd")
 const FX = preload("res://scripts/fx.gd")
 var args := {}
+var amb: CPUParticles2D   # diredupkan selama dialog berlangsung supaya perhatian tetap pada teks
 var AMBIENT := ""        # partikel suasana: "daun" / "debu" / "sinar" (diisi level turunan)
 var sudah_disapa := {}
 var book_btn: TextureButton
@@ -47,6 +48,11 @@ var toast: Label
 var toast_box: NinePatchRect
 var _toast_t := 0.0
 var mini_dot: ColorRect
+var mini_box: Control       # peta kecil; memudar bila ada karakter/benda di baliknya
+const MINI_POS := Vector2(254, 138)
+const MINI_UKURAN := Vector2(64, 40)
+const MINI_PUDAR := 0.12
+const AMB_PUDAR := 0.12
 var dialog
 var overlay_layer: CanvasLayer
 var tkp_layer: CanvasLayer
@@ -74,7 +80,7 @@ func _ready() -> void:
 	_build_world()
 	_build_hud()
 	if AMBIENT != "":
-		var amb := FX.ambient(cam, AMBIENT)
+		amb = FX.ambient(cam, AMBIENT)
 		amb.position = Vector2.ZERO
 	_dekor()
 	Game.play_bgm(BGM)
@@ -256,14 +262,18 @@ func _build_hud() -> void:
 	banner.visible = false
 	book_btn = UI.tex_button(hud, UI.UI + "tombol_buku_normal.png", UI.UI + "tombol_buku_hover.png", Vector2(294, 4), _on_book_btn)
 	book_btn.pivot_offset = Vector2(11, 11)
-	UI.rect(hud, UI.UI + "minimap_bingkai.png", Vector2(254, 138))
-	var mini := UI.rect(hud, "res://assets/maps/%s_mini.png" % MAP, Vector2(256, 140))
+	mini_box = Control.new()
+	mini_box.position = MINI_POS
+	mini_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(mini_box)
+	UI.rect(mini_box, UI.UI + "minimap_bingkai.png", Vector2.ZERO)
+	var mini := UI.rect(mini_box, "res://assets/maps/%s_mini.png" % MAP, Vector2(2, 2))
 	mini.modulate = Color(1, 1, 1, 0.9)
 	mini_dot = ColorRect.new()
 	mini_dot.color = Color("ff0044")
 	mini_dot.size = Vector2(2, 2)
 	mini_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(mini_dot)
+	mini_box.add_child(mini_dot)
 	var hint_txt := "E: bicara/periksa   TAB: buku   ESC: jeda"
 	var hb := UI.nine(hud, UI.UI + "banner.png", 4, Vector2(2, 166), Vector2(Game.font.get_string_size(hint_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 10, 13))
 	hb.modulate = Color(1, 1, 1, 0.85)
@@ -491,13 +501,32 @@ func _process(delta: float) -> void:
 		_partner_it["rect"] = Rect2(pp.x - 6, pp.y - 8, 12, 9)
 		_partner_it["anchor"] = Vector2(pp.x, pp.y - 31)
 	var feet := player.global_position
-	mini_dot.position = Vector2(256, 140) + feet * 0.125 - Vector2(1, 1)
+	mini_dot.position = Vector2(2, 2) + feet * 0.125 - Vector2(1, 1)
+	mini_box.modulate.a = move_toward(mini_box.modulate.a, MINI_PUDAR if _minimap_menutupi() else 1.0, delta * 5.0)
+	if amb != null:
+		amb.modulate.a = move_toward(amb.modulate.a, AMB_PUDAR if dialog.active else 1.0, delta * 4.0)
 	target = _find_target() if can_move() else null
 	icon.visible = target != null and not target["kind"] in ["npc", "partner"]
 	if target:
 		icon.position = target["anchor"] + Vector2(0, roundf(sin(_t * 4.0)))
 		icon.frame = int(_t * 2) % 2
 	_atur_papan()
+
+
+## Ada pemain, NPC, atau benda yang sudah terlihat di balik peta kecil? Benda yang belum muncul tidak dihitung,
+## jadi peta yang memudar tidak pernah membocorkan letak barang bukti.
+func _minimap_menutupi() -> bool:
+	var tl := cam.get_screen_center_position() - Vector2(160, 90)
+	var area := Rect2(tl + MINI_POS, MINI_UKURAN)
+	if area.intersects(Rect2(player.position + Vector2(-8, -24), Vector2(16, 24))):
+		return true
+	for nid in npcs:
+		if area.intersects(Rect2(npcs[nid].position + Vector2(-8, -24), Vector2(16, 24))):
+			return true
+	for oid in items:
+		if items[oid].visible and area.intersects(Rect2(items[oid].position + Vector2(-8, -18), Vector2(16, 18))):
+			return true
+	return false
 
 
 func _physics_process(_delta: float) -> void:

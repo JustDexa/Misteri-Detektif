@@ -130,7 +130,8 @@ func _rapat() -> void:
 	dialog.set_top(false)
 	await dialog.say([
 		["kiki:senang", "Kasus hampir ditutup! Sebelum itu, bantu aku mengisi laporan detektif, yuk."],
-		["kiki", "Ada empat pertanyaan singkat. Jawab menurut pendapatmu sendiri, ya!"],
+		["kiki", "Ada empat pertanyaan singkat. Tiap pertanyaan punya satu jawaban yang paling cocok dengan cerita kita."],
+		["kiki", "Jawab menurut pendapatmu sendiri, ya! Nanti semua jawabannya bisa kamu lihat di Rapor."],
 	])
 	for q in RAPAT:
 		var urut: Array = q["opsi"].duplicate()
@@ -145,7 +146,7 @@ func _rapat() -> void:
 				auto = i
 		var pilih: int = await dialog.tanya("kiki", q["tanya"], teks, auto)
 		Game.catat_rapat(q["pilar"], urut[pilih][0] == "benar", "jawab: %s" % urut[pilih][1],
-			"Rapat: kamu menjawab \"%s\"." % urut[pilih][1])
+			"Rapat: kamu menjawab \"%s\"." % urut[pilih][1], q["opsi"][0][1])
 	await dialog.say([["kiki:senang", "Laporan lengkap! Terima kasih, Detektif {nama}."]])
 	Game.save_profil()
 	stage = "stempel"
